@@ -1,0 +1,28 @@
+services:
+  model:
+    image: "<dockerhub-user>/airace-qwen35-semantic-cache:n07-v1"
+    entrypoint:
+      - "python3"
+      - "-m"
+      - "vllm.entrypoints.openai.api_server"
+    command:
+      - "--model=/model"
+      - "--served-model-name=Qwen3.5-2B"
+      - "--host=0.0.0.0"
+      - "--port=8000"
+      - "--max-model-len=262144"
+      - "--gpu-memory-utilization=0.95"
+      - "--tensor-parallel-size=1"
+      - "--enable-prefix-caching"
+      - "--quantization=fp8"
+      - "--gdn-prefill-backend=flashinfer"
+    ports:
+      - "8000:8000"
+    shm_size: "2g"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
